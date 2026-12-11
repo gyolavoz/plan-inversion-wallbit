@@ -62,7 +62,39 @@ dialog{border:0;border-radius:18px;padding:0;width:min(860px,94vw);background:va
 .meter{display:flex;gap:3px;align-items:center;font-size:13px;color:var(--mut);margin-top:6px}.meter i{width:18px;height:8px;border-radius:3px;background:var(--line)}.meter i.f{background:var(--pk)}.meter i.g{background:var(--tl)}.meter span{width:78px}
 pre,.scroll{overflow-x:auto}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
-</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet"><style>/* A · "Neobanco": cálido, suave, amigable. Plus Jakarta Sans, lima + carbón, tarjetas grandes con sombra suave */
+:root,:root[data-theme]{color-scheme:light;--bg:#f4f3ee;--ink:#141414;--card:#ffffff;--mut:#6b6b66;--line:#e6e4dc;--pk:#141414;--tl:#7aa80f;--lime:#c8f04a}
+body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg)}
+h1,h2,h3,.opt b,.kpi strong,.stats b{font-family:"Plus Jakarta Sans",sans-serif;letter-spacing:-.02em}
+h1{font-size:clamp(36px,5.5vw,58px);font-weight:800}h2{font-weight:800}.big{font-weight:800}
+main.band::before{content:"● wallbit plan";display:inline-block;font-weight:800;font-size:14px;padding:8px 14px;border-radius:99px;background:var(--ink);color:var(--lime);margin-bottom:22px}
+.box,.learn>div,.opt,.tip,dialog{border:0!important;border-radius:28px!important;box-shadow:0 1px 2px rgba(0,0,0,.04),0 12px 32px -12px rgba(20,20,20,.14)}
+.box,.learn>div{padding:24px}
+.learn>div:first-child{background:var(--lime)}.learn>div:first-child p{color:#2a3a00}
+.mini{background:rgba(255,255,255,.55)!important;border-radius:18px}
+.opt{padding:20px;transition:transform .15s,box-shadow .15s}.opt:hover{transform:translateY(-3px)}
+.opt[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:0 18px 40px -14px rgba(0,0,0,.45)}.opt[aria-pressed=true] span,.opt[aria-pressed=true] ul,.opt[aria-pressed=true] .meter{color:#c9c9c4}
+.opt[aria-pressed=true] .mini{background:rgba(255,255,255,.08)!important}
+.btn{background:var(--lime);color:#141414;border-radius:99px;padding:14px 26px;font-weight:800;box-shadow:0 8px 20px -8px rgba(122,168,15,.8)}
+.btn:hover{filter:brightness(1.05)}
+.pill{background:#fff;border:0;box-shadow:inset 0 0 0 1.5px var(--line);padding:11px 20px}
+.pill[aria-pressed=true]{background:var(--ink);color:var(--lime);box-shadow:none}
+input{border:0;background:#f1f0ea;border-radius:16px;font-weight:600}
+input:focus{outline:2px solid var(--ink)}
+.tip{border-left:0!important;background:#fff;position:relative;padding:18px 22px 18px 56px}
+.tip::before{content:"";position:absolute;left:22px;top:22px;width:14px;height:14px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 4px #141414}
+.prog span{border-top:0;padding:8px 12px;border-radius:99px;background:#e9e7df;text-align:center}.prog span.on{background:var(--ink);color:var(--lime)}
+.stats div,.kpi div{background:#f4f3ee;border-radius:18px;padding:14px;border:0}.kpi{gap:10px}
+.kpi strong{font-weight:800}
+.fig path[stroke-width="3"],.fig path[stroke-width="2.5"]{stroke:#141414;stroke-width:3.5px}
+.fig path[fill="var(--tl)"]{fill:var(--lime);opacity:.55}
+.fig path[fill="var(--pk)"]{fill:#c8f04a;opacity:.3}
+.fig circle{fill:var(--lime);stroke:#141414;stroke-width:3px}
+.bar>i,.wbar i{background:var(--ink)}.meter i.f{background:#ff6b4a}.meter i.g{background:var(--ink)}
+.sym{color:var(--ink);text-decoration:none;background:var(--lime);padding:4px 10px;border-radius:99px}
+table th{text-transform:none;font-weight:700}
+.warn{color:#e0452b}.ok{color:#5d8a00}
+</style></head><body>
 <main class="band">
 <nav class="prog" id="prog" aria-label="Progreso"><span>1 · Tú</span><span>2 · Estrategia</span><span>3 · Frecuencia y monto</span><span>4 · Tu plan</span><span>5 · Simulación</span></nav>
 
