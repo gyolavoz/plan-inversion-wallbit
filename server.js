@@ -29,11 +29,22 @@ http.createServer(async (req, res) => {
     if (req.method !== "GET") return send(res, 405, { error: "Solo lectura" });
     if (u.pathname === "/api/history") {
       const s = (u.searchParams.get("symbol") || "").replace(".", "-"), rg = ["1y", "3y", "5y", "10y"].includes(u.searchParams.get("range")) ? u.searchParams.get("range") : "5y";
-      const r = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(s)}?range=${rg}&interval=1wk`, { headers: { "User-Agent": "Mozilla/5.0" } });
-      if (!r.ok) return send(res, 502, { error: "Yahoo Finance " + r.status });
-      const d = (await r.json()).chart.result[0], q = d.indicators.quote[0];
-      const pts = d.timestamp.map((t, i) => [t * 1000, (d.indicators.adjclose && d.indicators.adjclose[0].adjclose[i]) || q.close[i]]).filter(x => x[1] != null);
-      return send(res, 200, { symbol: s, currency: d.meta.currency, pts });
+      let pts = null, src = "Yahoo Finance";
+      try {
+        const r = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(s)}?range=${rg}&interval=1wk`, { headers: { "User-Agent": "Mozilla/5.0" } });
+        if (!r.ok) throw new Error("Yahoo " + r.status);
+        const d = (await r.json()).chart.result[0], q = d.indicators.quote[0];
+        pts = d.timestamp.map((t, i) => [t * 1000, (d.indicators.adjclose && d.indicators.adjclose[0].adjclose[i]) || q.close[i]]).filter(x => x[1] != null);
+      } catch (e) {
+        // Respaldo: Stooq (CSV semanal)
+        console.error("Historial Yahoo falló para", s, e.message, "- probando Stooq");
+        const r = await fetch(`https://stooq.com/q/d/l/?s=${encodeURIComponent(s.toLowerCase())}.us&i=w`, { headers: { "User-Agent": "Mozilla/5.0" } });
+        const txt = r.ok ? await r.text() : "", from = Date.now() - parseInt(rg) * 365.25 * 864e5;
+        pts = txt.split("\n").slice(1).map(l => l.split(",")).filter(c => c.length > 4 && !isNaN(+c[4])).map(c => [Date.parse(c[0]), +c[4]]).filter(p => p[0] >= from);
+        src = "Stooq";
+      }
+      if (!pts || pts.length < 5) return send(res, 502, { error: "Sin historial para " + s });
+      return send(res, 200, { symbol: s, source: src, pts });
     }
     if (u.pathname === "/api/summary") {
       const [chk, stk, tx] = await Promise.all([wb("/balance/checking"), wb("/balance/stocks"), wb("/transactions?limit=10").catch(e => ({ error: e.message }))]);

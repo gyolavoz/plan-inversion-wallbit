@@ -52,7 +52,7 @@ Abre http://localhost:3000. Sin API key puedes abrir `index.html` directo en el 
 |---|---|
 | `GET /api/summary` | `/balance/checking`, `/balance/stocks`, `/transactions`, `/assets/{symbol}` |
 | `GET /api/assets?symbols=` | `/assets/{symbol}` (precio, descripción, dividendos) |
-| `GET /api/history?symbol=&range=` | Yahoo Finance, precios semanales ajustados |
+| `GET /api/history?symbol=&range=` | Yahoo Finance (respaldo: Stooq), precios semanales |
 | `GET /api/search?q=` | `/assets?search=` (buscador de acciones) |
 | `GET /api/deposit` | `/account-details` (datos para fondear, solo local) |
 | `POST /api/trade` | `/trades` (BUY, MARKET, por monto, requiere `confirm: true`) |
