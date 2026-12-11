@@ -108,8 +108,8 @@ pre,.scroll{overflow-x:auto}
 <div class="box kpi" id="kpi"></div></div>
 <div class="box scroll" style="margin-top:20px"><table class="stack" id="tbl"></table></div>
 <div class="tip" id="tip"></div></section>
-<section class="step"><h2>Sugerencia de compra</h2><p class="note" id="bk"></p><p class="note">Toca un símbolo para ver su historia, cuánto ha rendido, su peor caída y comprarlo en Wallbit.</p>
-<div class="box"><table class="stack" id="bas"></table></div>
+<section class="step"><h2>Tu canasta sugerida</h2><p class="note" id="bk"></p>
+<div class="row" id="bas"></div>
 <div class="tip" id="rules"></div>
 <p style="margin-top:18px"><button class="btn" data-go="4">Simular plan →</button></p></section>
 
@@ -222,8 +222,8 @@ function render(){try{localStorage.setItem("dcaw",JSON.stringify(st))}catch(e){}
  $("kpi").innerHTML=`<div><small>Aportas en total (5 años)</small><strong>${usd(r5.a)}</strong></div><div><small>Valor estimado, escenario base (${(s.r[1]*100).toFixed(1)}% anual)</small><strong style="color:var(--tl)">${usd(r5.v[1])}</strong></div><div><small>Ganancia estimada</small><strong>${usd(r5.v[1]-r5.a)}</strong></div>`+(s.y?`<div><small>Dividendos estimados al mes en el año 5</small><strong>${usd(r5.v[1]*s.y/12)}</strong></div>`:`<div><small>Rango a 5 años</small><strong style="font-size:20px">${usd(r5.v[0])} a ${usd(r5.v[2])}</strong></div>`);
  $("tbl").innerHTML=`<thead><tr><th>Plazo</th><th class="n">Aportado</th><th class="n">Pesimista</th><th class="n">Base</th><th class="n">Optimista</th>${s.y?'<th class="n">Dividendo/mes</th>':""}</tr></thead><tbody>`+yr.map((q,i)=>`<tr><td>${[1,3,5][i]} año${i?"s":""}</td><td class="n">${usd(q.a)}</td><td class="n">${usd(q.v[0])}</td><td class="n"><b>${usd(q.v[1])}</b></td><td class="n">${usd(q.v[2])}</td>${s.y?`<td class="n">${usd(q.v[1]*s.y/12)}</td>`:""}</tr>`).join("")+"</tbody>";
  $("tip").innerHTML=(st.s=="corto"?'<span class="warn">Alto riesgo.</span> ':"")+s[st.l];
- $("bk").textContent=`Canasta sugerida para ${s.n.toLowerCase()}. Cada ${F[p]} se reparte tu aporte de ${usd(c)} así:`;
- $("bas").innerHTML=`<thead><tr><th>Activo</th><th>Qué es</th><th>Peso</th><th class="n">Compra por ${F[p]}</th>${L.ok?'<th class="n">Precio hoy</th><th class="n">Acciones aprox.</th><th class="n">Dividend yield</th>':""}</tr></thead><tbody>`+s.b.map(a=>{const q=L.px[a[0]];return `<tr><td><button class="sym" data-sym="${esc(a[0])}" data-amt="${(c*a[2]/100).toFixed(2)}">${esc(a[0])} ›</button></td><td>${esc(q&&q.name||a[1])}</td><td><div class="bar" title="${a[2]}%"><i style="width:${a[2]}%"></i></div><span class="note">${a[2]}%</span></td><td class="n">${usd(c*a[2]/100)}</td>${L.ok?(q&&q.price?`<td class="n">$${(+q.price).toFixed(2)}</td><td class="n">${(c*a[2]/100/q.price).toFixed(3)}</td><td class="n">${q.dividend&&q.dividend.yield?(+q.dividend.yield).toFixed(2)+"%":"–"}</td>`:'<td class="n" colspan="3">No disponible en Wallbit</td>'):""}</tr>`}).join("")+"</tbody>";
+ $("bk").textContent=`Para ${s.n.toLowerCase()}, cada ${F[p]} tu aporte de ${usd(c)} se reparte así. Toca un activo para ver su historia. En el siguiente paso podrás ajustar la canasta, agregar acciones y simularla.`;
+ $("bas").innerHTML=s.b.map(a=>`<button class="pill symp" data-sym="${esc(a[0])}" data-amt="${(c*a[2]/100).toFixed(2)}">${esc(a[0])} · ${a[2]}% · ${usd(c*a[2]/100)}</button>`).join("");
  $("rules").innerHTML="<b>Reglas del plan</b><ul style='margin:6px 0 0;padding-left:20px'>"+s.rules.map(r=>`<li>${r}</li>`).join("")+"</ul>";
  draw()}
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const par=b.parentElement.id;
@@ -244,7 +244,7 @@ async function live(){if(location.protocol=="https:"&&!/localhost|127\.0\.0\.1/.
   const top=rows.filter(r=>r.s!="USD"&&r.v).sort((x,y)=>y.v-x.v)[0];
   $("akpi").innerHTML=`<div><small>Saldo cuenta corriente (USD)</small><strong>${usd(usdBal)}</strong></div><div><small>Valor de tu portafolio</small><strong style="color:var(--tl)">${usd(tot)}</strong></div>`+(top&&tot?`<div><small>Posición más grande</small><strong style="font-size:20px">${esc(top.s)} · ${(top.v/tot*100).toFixed(0)}%</strong>${top.v/tot>.4?'<small class="warn">Más del 40% en un solo activo: el plan te ayuda a diversificar.</small>':""}</div>`:"");
   const tx=Array.isArray(d.transactions)?d.transactions:[];$("atx").textContent=tx.length?`Últimos movimientos leídos: ${tx.length}.`:"";
-  $("ini").value=Math.round(usdBal);$("acst").textContent="· datos en vivo, solo lectura";$("acct").hidden=false;$("demo").hidden=true;render();simRender();if(st.sc==4)fundRender();
+  $("ini").value=Math.round(usdBal);$("acst").textContent="· datos en vivo, solo lectura";$("acct").hidden=false;$("demo").hidden=true;render();simRender();if(st.sc==4){fundRender();bkRender()}
  }catch(e){$("demo").textContent="No se pudo leer Wallbit: "+e.message+". Se muestra el modo demo."}}
 const D={sym:"",rg:"5y",pts:null};
 function openSym(sym,amt){D.sym=sym;const q=L.px[sym]||{},b=Object.values(S).flatMap(s=>s.b).find(a=>a[0]==sym)||[];
@@ -307,13 +307,15 @@ const bkNorm=()=>{const r=BK.rows.filter(x=>x.w>0),t=r.reduce((a,x)=>a+x.w,0)||1
 const B={y:3,f:12};
 function enterSim(){if(!BK||BK.st!==st.s){BK=bkFrom();saveBk()}B.f=st.f;$("bini").value=$("ini").value;$("bam").value=$("amt").value;bkRender();bRender();simRender();fundRender()}
 function bkRender(){const t=BK.rows.reduce((a,x)=>a+(+x.w||0),0),c=+$("bam").value||0;
- $("bkt").innerHTML='<thead><tr><th>Activo</th><th>Nombre</th><th class="n">Peso %</th><th class="n">Por aporte</th><th></th></tr></thead><tbody>'+BK.rows.map((x,i)=>`<tr><td><button class="sym" data-sym="${esc(x.s)}" data-amt="${(c*(x.w||0)/(t||1)).toFixed(2)}">${esc(x.s)} ›</button></td><td>${esc(x.n||"")}</td><td class="n"><input class="bw" data-i="${i}" type="number" min="0" max="100" step="5" value="${x.w}" style="width:90px"></td><td class="n">${usd(c*(x.w||0)/(t||1))}</td><td><button class="pill bx" data-i="${i}" aria-label="Quitar ${esc(x.s)}">Quitar</button></td></tr>`).join("")+"</tbody>";
+ const nm=x=>(L.px[x.s]&&L.px[x.s].name)||x.n||"",pr=x=>L.px[x.s]&&+L.px[x.s].price,dy=x=>{const d=L.px[x.s]&&L.px[x.s].dividend;return d&&+d.yield?+d.yield:0};
+ const hasP=BK.rows.some(pr),hasD=BK.rows.some(dy);
+ $("bkt").innerHTML='<thead><tr><th>Activo</th><th>Qué es</th><th class="n">Peso %</th><th class="n">Por aporte</th>'+(hasP?'<th class="n">Precio hoy</th><th class="n">Acciones aprox.</th>':'')+(hasD?'<th class="n">Dividend yield</th>':'')+'<th></th></tr></thead><tbody>'+BK.rows.map((x,i)=>{const a=c*(x.w||0)/(t||1),p=pr(x);return `<tr><td><button class="sym" data-sym="${esc(x.s)}" data-amt="${a.toFixed(2)}">${esc(x.s)} ›</button></td><td>${esc(nm(x))}</td><td class="n"><input class="bw" data-i="${i}" type="number" min="0" max="100" step="5" value="${x.w}" style="width:90px"></td><td class="n">${usd(a)}</td>`+(hasP?(p?`<td class="n">$${p.toFixed(2)}</td><td class="n">${(a/p).toFixed(3)}</td>`:'<td class="n" colspan="2">No disponible en Wallbit</td>'):'')+(hasD?`<td class="n">${dy(x)?dy(x).toFixed(2)+"%":"–"}</td>`:'')+`<td><button class="pill bx" data-i="${i}" aria-label="Quitar ${esc(x.s)}">Quitar</button></td></tr>`}).join("")+"</tbody>";
  $("bksum").textContent=`${BK.rows.length} activos · los pesos suman ${t}%`+(t!==100?" (los ajustamos en proporción al simular)":"")}
 $("bkt").addEventListener("input",e=>{if(e.target.classList.contains("bw")){BK.rows[+e.target.dataset.i].w=Math.max(0,+e.target.value||0);saveBk();const t=BK.rows.reduce((a,x)=>a+x.w,0);$("bksum").textContent=`${BK.rows.length} activos · los pesos suman ${t}%`+(t!==100?" (los ajustamos en proporción al simular)":"")}});
 $("bkt").addEventListener("change",e=>{if(e.target.classList.contains("bw"))bkRender()});
 $("bkt").addEventListener("click",e=>{const b=e.target.closest(".bx");if(b){BK.rows.splice(+b.dataset.i,1);saveBk();bkRender()}});
 $("bkr").addEventListener("click",()=>{BK=bkFrom();saveBk();bkRender()});
-function addSym(s,n){s=s.toUpperCase();if(BK.rows.some(x=>x.s==s))return;BK.rows.push({s,n:n||"",w:10});saveBk();bkRender();$("qres").innerHTML=`<span class="ok">${esc(s)} agregado con 10%.</span>`}
+function addSym(s,n){s=s.toUpperCase();if(BK.rows.some(x=>x.s==s))return;BK.rows.push({s,n:n||"",w:10});saveBk();bkRender();if(L.ok&&!L.px[s])fetch("/api/assets?symbols="+encodeURIComponent(s)).then(r=>r.json()).then(j=>{(j.data||[]).forEach(q=>{if(q&&q.symbol&&!q.error)L.px[q.symbol]=q});bkRender()}).catch(()=>{});$("qres").innerHTML=`<span class="ok">${esc(s)} agregado con 10%.</span>`}
 $("qf").addEventListener("submit",async e=>{e.preventDefault();const q=$("q").value.trim();if(!q)return;$("qres").textContent="Buscando…";
  try{const r=await fetch("/api/search?q="+encodeURIComponent(q));if(!r.ok)throw 0;const d=(await r.json()).data||[];
   $("qres").innerHTML=d.length?d.map(x=>`<button class="pill qa" data-s="${esc(x.symbol)}" data-n="${esc(x.name)}">+ ${esc(x.symbol)} · ${esc((x.name||"").slice(0,28))}${x.price?" · $"+(+x.price).toFixed(2):""}</button>`).join(""):"Sin resultados en Wallbit."}
@@ -370,5 +372,5 @@ $("ryes").addEventListener("click",async()=>{const c=+$("amt").value||0,o=bkNorm
   out.push(r.ok?`<li><span class="ok">${esc(x.s)} ${usd(x.a)}: enviada</span> (${esc((j.data||{}).status||"REQUESTED")})</li>`:`<li><span class="warn">${esc(x.s)}: ${esc(j.error||"error "+r.status)}</span></li>`)}catch(e){out.push(`<li class="warn">${esc(x.s)}: sin conexión</li>`)}
   $("rres").innerHTML="<ul>"+out.join("")+"</ul>"}
  $("ryes").disabled=false;live()});
-document.addEventListener("click",e=>{const b=e.target.closest(".sym");if(b)openSym(b.dataset.sym,+b.dataset.amt)});
+document.addEventListener("click",e=>{const b=e.target.closest(".sym,.symp");if(b)openSym(b.dataset.sym,+b.dataset.amt)});
 live()}</script></body></html>
