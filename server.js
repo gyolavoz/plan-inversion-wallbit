@@ -41,6 +41,14 @@ http.createServer(async (req, res) => {
       const info = await Promise.all(held.map(h => asset(h.symbol)));
       return send(res, 200, { checking: chk.data || [], stocks: stk.data || [], assets: info, transactions: tx.data || tx });
     }
+    if (u.pathname === "/api/search") {
+      const q = (u.searchParams.get("q") || "").slice(0, 40);
+      const j = await wb("/assets?search=" + encodeURIComponent(q) + "&limit=8");
+      return send(res, 200, { data: (j.data || []).map(x => ({ symbol: x.symbol, name: x.name, price: x.price, asset_type: x.asset_type })) });
+    }
+    if (u.pathname === "/api/deposit") {
+      return send(res, 200, await wb("/account-details?country=US&currency=USD"));
+    }
     if (u.pathname === "/api/assets") {
       const syms = (u.searchParams.get("symbols") || "").split(",").filter(Boolean).slice(0, 30);
       return send(res, 200, { data: await Promise.all(syms.map(asset)) });

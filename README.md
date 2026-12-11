@@ -11,7 +11,8 @@ Un planificador de inversión por aportes periódicos (DCA) conectado a la [API 
 1. **Inicio:** explica qué es el DCA, por qué funciona y un ejemplo con números. Si conectas tu API key, muestra tu saldo y posiciones de Wallbit en vivo.
 2. **Estrategia:** largo plazo (ETFs e interés compuesto), corto plazo (trading) o dividendos, cada una con su riesgo, horizonte e ingresos.
 3. **Frecuencia y monto:** semanal, mensual o trimestral, con monto inicial y aporte por periodo.
-4. **Tu plan:** proyección con escenarios pesimista, base y optimista, canasta sugerida con el monto a comprar de cada activo, ficha de cada activo con historial de precios y un **simulador de compras**.
+4. **Tu plan:** proyección con escenarios pesimista, base y optimista, canasta sugerida con el monto a comprar de cada activo y ficha de cada activo con historial de precios.
+5. **Simulación:** canasta editable (cambia pesos, quita activos o busca y agrega cualquier acción de Wallbit), simulación **hacia atrás** (qué tendrías hoy si hubieras empezado hace 1, 3 o 5 años, con precios históricos reales), simulación **hacia adelante** con dinero de práctica y botón **Comprar acciones** que primero revisa si tu cuenta tiene fondos.
 
 | Estrategia | Plan y proyección | Simulador |
 |---|---|---|
@@ -52,6 +53,8 @@ Abre http://localhost:3000. Sin API key puedes abrir `index.html` directo en el 
 | `GET /api/summary` | `/balance/checking`, `/balance/stocks`, `/transactions`, `/assets/{symbol}` |
 | `GET /api/assets?symbols=` | `/assets/{symbol}` (precio, descripción, dividendos) |
 | `GET /api/history?symbol=&range=` | Yahoo Finance, precios semanales ajustados |
+| `GET /api/search?q=` | `/assets?search=` (buscador de acciones) |
+| `GET /api/deposit` | `/account-details` (datos para fondear, solo local) |
 | `POST /api/trade` | `/trades` (BUY, MARKET, por monto, requiere `confirm: true`) |
 
 ## Próximos pasos
